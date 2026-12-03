@@ -33,10 +33,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="vi" className={`${beVietnam.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <header className="sticky top-0 z-30 border-b border-line bg-deep">
-          <div className={`${container} flex h-16 items-center justify-between gap-4`}>
+          <div className={`${container} flex h-16 items-center justify-between gap-2 min-[360px]:gap-4`}>
             <Link
               href="/"
-              className="shrink-0 rounded-md bg-accent px-2.5 py-1.5 text-base leading-none sm:px-3 sm:text-lg font-black tracking-wide text-accent-ink uppercase"
+              className="shrink-0 rounded-md bg-accent px-2.5 py-1.5 text-base leading-none max-[359px]:px-2 max-[359px]:text-sm sm:px-3 sm:text-lg font-black tracking-wide text-accent-ink uppercase"
             >
               BrewLite
             </Link>
