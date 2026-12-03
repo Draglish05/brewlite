@@ -1,10 +1,15 @@
 'use client';
 
+import { buttonPrimary, container } from '@/lib/ui';
+
 export default function ErrorPage({ retry }: { retry: () => void }) {
   return (
-    <div>
-      <p>Không tải được menu. Vui lòng thử lại.</p>
-      <button onClick={retry}>Thử lại</button>
-    </div>
+    <main className={`${container} py-24 text-center`}>
+      <h1 className="text-xl font-medium">Không tải được menu</h1>
+      <p className="mt-2 text-fg-2">Máy chủ có thể đang khởi động, thử lại sau vài giây</p>
+      <button type="button" onClick={retry} className={`${buttonPrimary} mt-6`}>
+        Thử lại
+      </button>
+    </main>
   );
 }

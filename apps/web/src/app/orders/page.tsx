@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { getErrorMessage, getJson } from '@/lib/api';
-import { STATUS_LABEL } from '@/lib/orders';
+import { formatPrice } from '@/lib/format';
+import { STATUS_DOT, STATUS_LABEL } from '@/lib/orders';
 import type { Order } from '@/lib/orders';
+import { buttonPrimary, card, container, pageTitle } from '@/lib/ui';
 import { useHydrated } from '@/lib/useHydrated';
 import { useAuth } from '@/store/auth';
 
@@ -38,53 +40,88 @@ export default function OrderHistoryPage() {
   }, [token]);
 
   if (hydrated === false) {
-    return <p className="p-4 text-center">Đang tải...</p>;
+    return <p className="py-24 text-center text-fg-2">Đang tải</p>;
   }
   if (token === '') {
     return (
-      <div className="p-4 text-center">
-        <p className="mb-2">Bạn cần đăng nhập để xem lịch sử đơn.</p>
-        <Link href="/login" className="underline">
+      <main className={`${container} py-24 text-center`}>
+        <h1 className="text-xl font-medium">Đăng nhập để xem đơn hàng</h1>
+        <Link href="/login" className={`${buttonPrimary} mt-6`}>
           Đăng nhập
         </Link>
-      </div>
+      </main>
     );
   }
   if (error !== '') {
-    return <p className="p-4 text-center text-red-600">{error}</p>;
+    return (
+      <main className={`${container} py-24 text-center`}>
+        <h1 className="text-xl font-medium">Không tải được đơn hàng</h1>
+        <p className="mt-2 text-fg-2">{error}</p>
+      </main>
+    );
   }
   if (orders === null) {
-    return <p className="p-4 text-center">Đang tải lịch sử đơn...</p>;
-  }
-  if (orders.length === 0) {
-    return (
-      <div className="p-4 text-center">
-        <p className="mb-2">Bạn chưa có đơn hàng nào.</p>
-        <Link href="/" className="underline">
-          Xem menu
-        </Link>
-      </div>
-    );
+    return <p className="py-24 text-center text-fg-2">Đang tải đơn hàng</p>;
   }
 
   return (
-    <main className="mx-auto max-w-md p-4">
-      <h1 className="mb-1 text-2xl font-bold">Lịch sử đơn hàng</h1>
-      {points !== null && <p className="mb-4">Điểm tích lũy: {points}</p>}
-      <ul>
-        {orders.map((order) => (
-          <li key={order.id} className="mb-2 rounded border p-3">
-            <Link href={`/orders/${order.id}`} className="block">
-              <p className="font-semibold">Đơn #{order.id}</p>
-              <p>{new Date(order.createdAt).toLocaleString('vi-VN')}</p>
-              <p>
-                {STATUS_LABEL[order.status] ?? order.status} -{' '}
-                {order.total.toLocaleString('vi-VN')}đ
-              </p>
+    <main className={`${container} py-10`}>
+      <div className="rise mx-auto max-w-3xl">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h1 className={pageTitle}>Đơn hàng của bạn</h1>
+          {points !== null && (
+            <p className="text-sm text-fg-2">
+              Điểm tích lũy{' '}
+              <span className="ml-1 text-xl font-medium text-accent tabular-nums">{points}</span>
+            </p>
+          )}
+        </div>
+
+        {orders.length === 0 ? (
+          <div className={`${card} mt-8 p-10 text-center`}>
+            <p className="font-medium">Bạn chưa có đơn hàng nào</p>
+            <p className="mt-1 text-sm text-fg-2">Đơn đã đặt sẽ hiện ở đây</p>
+            <Link href="/#menu" className={`${buttonPrimary} mt-6`}>
+              Xem menu
             </Link>
-          </li>
-        ))}
-      </ul>
+          </div>
+        ) : (
+          <ul className={`${card} mt-8 divide-y divide-line`}>
+            {orders.map((order) => {
+              let cups = 0;
+              for (const item of order.items) {
+                cups += item.qty;
+              }
+              return (
+                <li key={order.id}>
+                  <Link
+                    href={`/orders/${order.id}`}
+                    className="flex items-center gap-4 px-5 py-4 transition-colors duration-150 hover:bg-raised"
+                  >
+                    <span className="w-14 shrink-0 font-mono text-accent tabular-nums">
+                      #{order.id}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2 text-[15px]">
+                        <span
+                          className={`size-2 shrink-0 rounded-full ${STATUS_DOT[order.status] ?? 'bg-fg-3'}`}
+                        />
+                        {STATUS_LABEL[order.status] ?? order.status}
+                      </span>
+                      <span className="mt-1 block text-sm text-fg-3 tabular-nums">
+                        {new Date(order.createdAt).toLocaleString('vi-VN')} · {cups} ly
+                      </span>
+                    </span>
+                    <span className="shrink-0 font-medium tabular-nums">
+                      {formatPrice(order.total)}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </main>
   );
 }

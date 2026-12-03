@@ -1,52 +1,52 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
-import { Suspense } from "react";
-import AuthLink from "@/components/AuthLink";
-import CartLink from "@/components/CartLink";
-import MenuToggle from "@/components/MenuToggle";
-import "./globals.css";
+import type { Metadata, Viewport } from 'next';
+import { Be_Vietnam_Pro, Geist_Mono } from 'next/font/google';
+import Link from 'next/link';
+import AuthLink from '@/components/AuthLink';
+import CartLink from '@/components/CartLink';
+import { container } from '@/lib/ui';
+import './globals.css';
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// Phông được thiết kế cho tiếng Việt; 900 chỉ dùng cho logo
+const beVietnam = Be_Vietnam_Pro({
+  variable: '--font-be-vietnam',
+  subsets: ['latin', 'vietnamese'],
+  weight: ['400', '500', '600', '900'],
 });
 
+// Mono cho mã đơn và số thứ tự
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
 });
 
 export const metadata: Metadata = {
-  title: "BrewLite",
-  description: "Đặt đồ uống không dùng tiền mặt",
+  title: 'BrewLite',
+  description: 'Đặt đồ uống trước, trả không tiền mặt, nhận ly tại quầy',
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export const viewport: Viewport = {
+  themeColor: '#0f0f10',
+};
+
+export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html
-      lang="vi"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
-        <header className="flex items-center justify-between border-b border-foreground/10 px-4 py-9 sm:px-5 sm:py-9">
-          <div className="flex items-center">
-            <Suspense fallback={null}>
-              <MenuToggle />
-            </Suspense>
+    <html lang="vi" className={`${beVietnam.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <header className="sticky top-0 z-30 border-b border-line bg-deep">
+          <div className={`${container} flex h-16 items-center justify-between gap-4`}>
             <Link
               href="/"
-              className="rounded-md bg-olive px-2.5 py-1.5 text-lg font-black uppercase leading-none tracking-wide text-white sm:px-3.5 sm:py-2 sm:text-2xl"
+              className="shrink-0 rounded-md bg-accent px-2.5 py-1.5 text-base leading-none sm:px-3 sm:text-lg font-black tracking-wide text-accent-ink uppercase"
             >
               BrewLite
             </Link>
-          </div>
-          <div className="flex items-center gap-3 whitespace-nowrap text-sm font-semibold sm:gap-4 sm:text-base">
-            <AuthLink />
-            <CartLink />
+            <nav className="flex items-center gap-0.5 text-sm sm:gap-2">
+              <AuthLink />
+              <CartLink />
+            </nav>
           </div>
         </header>
-        {children}
+        <div className="flex flex-1 flex-col">{children}</div>
       </body>
     </html>
   );

@@ -3,10 +3,18 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { CardIcon, WalletIcon } from '@/components/icons';
 import { getErrorMessage, postJson } from '@/lib/api';
+import { formatPrice } from '@/lib/format';
+import { buttonPrimary, card, container, input, pageTitle } from '@/lib/ui';
 import { useHydrated } from '@/lib/useHydrated';
 import { useAuth } from '@/store/auth';
 import { useCart } from '@/store/cart';
+
+const METHODS = [
+  { value: 'WALLET', label: 'Ví điện tử', Icon: WalletIcon },
+  { value: 'CARD', label: 'Thẻ ngân hàng', Icon: CardIcon },
+] as const;
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -76,28 +84,30 @@ export default function CheckoutPage() {
   }
 
   if (hydrated === false || done) {
-    return <p className="p-4 text-center">Đang xử lý...</p>;
+    return <p className="py-24 text-center text-fg-2">Đang xử lý</p>;
   }
 
   if (token === '') {
     return (
-      <div className="p-4 text-center">
-        <p className="mb-2">Bạn cần đăng nhập để thanh toán.</p>
-        <Link href="/login" className="underline">
+      <main className={`${container} py-24 text-center`}>
+        <h1 className="text-xl font-medium">Đăng nhập để thanh toán</h1>
+        <p className="mt-2 text-fg-2">Giỏ hàng của bạn vẫn được giữ nguyên</p>
+        <Link href="/login" className={`${buttonPrimary} mt-6`}>
           Đăng nhập
         </Link>
-      </div>
+      </main>
     );
   }
 
   if (items.length === 0) {
     return (
-      <div className="p-4 text-center">
-        <p className="mb-2">Giỏ hàng trống</p>
-        <Link href="/" className="underline">
+      <main className={`${container} py-24 text-center`}>
+        <h1 className="text-xl font-medium">Giỏ hàng trống</h1>
+        <p className="mt-2 text-fg-2">Chọn một món ở menu để bắt đầu</p>
+        <Link href="/#menu" className={`${buttonPrimary} mt-6`}>
           Xem menu
         </Link>
-      </div>
+      </main>
     );
   }
 
@@ -107,66 +117,120 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md p-4">
-      <h1 className="mb-4 text-2xl font-bold">Thanh toán</h1>
-      <p className="mb-4 text-xl font-bold">Tổng: {total.toLocaleString('vi-VN')}đ</p>
+    <main className={`${container} rise py-10`}>
+      <h1 className={pageTitle}>Thanh toán</h1>
 
-      <fieldset className="mb-4">
-        <legend className="mb-1 font-semibold">Phương thức (không dùng tiền mặt)</legend>
-        <label className="mr-4">
-          <input
-            type="radio"
-            name="method"
-            checked={method === 'WALLET'}
-            onChange={() => setMethod('WALLET')}
-          />{' '}
-          Ví điện tử
-        </label>
-        <label>
-          <input
-            type="radio"
-            name="method"
-            checked={method === 'CARD'}
-            onChange={() => setMethod('CARD')}
-          />{' '}
-          Thẻ ngân hàng
-        </label>
-      </fieldset>
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className={`${card} p-5 sm:p-6`}>
+          <fieldset>
+            <legend className="font-medium">Phương thức thanh toán</legend>
+            <p className="mt-1 text-sm text-fg-3">BrewLite không nhận tiền mặt</p>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              {METHODS.map(({ value, label, Icon }) => (
+                <label
+                  key={value}
+                  className="flex cursor-pointer items-center gap-3 rounded-lg border border-line bg-raised px-4 py-3 transition-colors duration-150 hover:border-line-strong has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+                >
+                  <input
+                    type="radio"
+                    name="method"
+                    checked={method === value}
+                    onChange={() => setMethod(value)}
+                    disabled={loading}
+                    className="sr-only"
+                  />
+                  <Icon className="shrink-0 text-fg-2" />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-      <label className="mb-4 block">
-        <span className="mb-1 block font-semibold">Mã khuyến mãi (nếu có)</span>
-        <input
-          type="text"
-          placeholder="Ví dụ: BREW10"
-          value={promoCode}
-          onChange={(e) => setPromoCode(e.target.value)}
-          disabled={orderId !== null}
-          className="w-full rounded border p-2"
-        />
-      </label>
+          <label className="mt-8 block">
+            <span className="font-medium">Mã khuyến mãi</span>
+            <span className="ml-2 text-sm text-fg-3">không bắt buộc</span>
+            <input
+              type="text"
+              placeholder="BREW10"
+              value={promoCode}
+              onChange={(e) => setPromoCode(e.target.value)}
+              disabled={orderId !== null}
+              className={`${input} mt-3 uppercase placeholder:normal-case`}
+            />
+          </label>
+          {orderId !== null && (
+            <p className="mt-2 text-[13px] text-fg-3">
+              Đơn #{orderId} đã được tạo, mã khuyến mãi không đổi được nữa
+            </p>
+          )}
 
-      <label className="mb-4 block text-sm">
-        <input
-          type="checkbox"
-          checked={simulateFail}
-          onChange={(e) => setSimulateFail(e.target.checked)}
-        />{' '}
-        Giả lập thanh toán lỗi (cổng thanh toán mô phỏng, dùng để thử)
-      </label>
+          <details className="mt-8 border-t border-line pt-4 text-sm">
+            <summary className="cursor-pointer text-fg-3 transition-colors hover:text-fg-2">
+              Chế độ demo
+            </summary>
+            <label className="mt-3 flex items-start gap-3 text-fg-2">
+              <input
+                type="checkbox"
+                checked={simulateFail}
+                onChange={(e) => setSimulateFail(e.target.checked)}
+                className="mt-0.5 size-4 accent-accent"
+              />
+              <span>
+                Giả lập thanh toán lỗi
+                <span className="block text-[13px] text-fg-3">
+                  Cổng thanh toán mô phỏng sẽ trả về lỗi, dùng để thử nhánh thanh toán thất bại
+                </span>
+              </span>
+            </label>
+          </details>
+        </div>
 
-      {error !== '' && <p className="mb-3 text-red-600">{error}</p>}
+        <aside className={`${card} p-5 lg:sticky lg:top-24`}>
+          <h2 className="font-medium">Đơn của bạn</h2>
+          <div className="perforation my-4" />
+          <ul className="space-y-3 text-sm">
+            {items.map((item) => (
+              <li key={item.key} className="flex justify-between gap-4">
+                <span className="min-w-0">
+                  <span className="tabular-nums text-fg-3">{item.qty} ×</span> {item.name}
+                  <span className="text-fg-3"> · {item.size}</span>
+                  {item.toppings.length > 0 && (
+                    <span className="block text-fg-3">{item.toppings.join(', ')}</span>
+                  )}
+                </span>
+                <span className="shrink-0 tabular-nums">
+                  {formatPrice(item.unitPrice * item.qty)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="perforation my-4" />
+          <div className="flex items-baseline justify-between">
+            <span className="text-fg-2">Tạm tính</span>
+            <span className="text-2xl font-medium tabular-nums">{formatPrice(total)}</span>
+          </div>
+          <p className="mt-2 text-[13px] text-fg-3">Giảm giá của mã khuyến mãi được trừ khi xác nhận</p>
 
-      <button
-        onClick={handlePay}
-        disabled={loading}
-        className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
-      >
-        {loading
-          ? 'Đang thanh toán...'
-          : orderId === null
-            ? 'Xác nhận trả'
-            : 'Thử thanh toán lại'}
-      </button>
+          {error !== '' && (
+            <p role="alert" className="mt-4 rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-fg">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={handlePay}
+            disabled={loading}
+            className={`${buttonPrimary} mt-5 w-full`}
+          >
+            {loading
+              ? 'Đang thanh toán'
+              : orderId === null
+                ? 'Xác nhận thanh toán'
+                : 'Thử thanh toán lại'}
+          </button>
+        </aside>
+      </div>
     </main>
   );
 }

@@ -1,111 +1,128 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { CATEGORIES, categoryOf } from '@/lib/categories';
+import { formatPrice } from '@/lib/format';
 import type { Product } from '@/lib/products';
-import { useUi } from '@/store/ui';
+import { container } from '@/lib/ui';
+import CartBar from './CartBar';
+import { PlusIcon } from './icons';
 
+// Menu chia theo nhóm, cuộn liên tục; thanh danh mục dính trên cùng và tự đánh dấu nhóm đang xem
 export default function MenuView({ products }: { products: Product[] }) {
-  const [category, setCategory] = useState('all');
-  const menuOpen = useUi((state) => state.menuOpen);
-  const setMenuOpen = useUi((state) => state.setMenuOpen);
-
-  // Màn hình nhỏ: bảng danh mục nằm đè lên lưới nên mặc định đóng
-  useEffect(() => {
-    if (window.innerWidth < 640) {
-      setMenuOpen(false);
-    }
-  }, [setMenuOpen]);
-
-  const items = [
-    { key: 'all', label: 'Tất cả', count: products.length },
-    ...CATEGORIES.map((item) => ({
-      key: item.key,
-      label: item.label,
-      count: products.filter((product) => categoryOf(product.name) === item.key).length,
+  const groups = [
+    ...CATEGORIES.map((category) => ({
+      key: category.key,
+      label: category.label,
+      items: products.filter((product) => categoryOf(product.name) === category.key),
     })),
-  ].filter((item) => item.count > 0);
+    {
+      key: 'other',
+      label: 'Món khác',
+      items: products.filter((product) => categoryOf(product.name) === 'other'),
+    },
+  ].filter((group) => group.items.length > 0);
 
-  const shown =
-    category === 'all'
-      ? products
-      : products.filter((product) => categoryOf(product.name) === category);
-  const title = items.find((item) => item.key === category)?.label ?? 'Tất cả';
+  const [active, setActive] = useState(groups[0].key);
 
-  function chooseCategory(key: string) {
-    setCategory(key);
-    if (window.innerWidth < 640) {
-      setMenuOpen(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActive(entry.target.id.replace('nhom-', ''));
+          }
+        }
+      },
+      // Nhóm nằm ngay dưới thanh danh mục được coi là đang xem
+      { rootMargin: '-128px 0px -60% 0px' },
+    );
+    for (const section of document.querySelectorAll('[data-menu-group]')) {
+      observer.observe(section);
     }
-  }
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="relative">
-      <div
-        className={`sm:grid sm:transition-[grid-template-columns] sm:duration-300 sm:ease-out ${
-          menuOpen ? 'sm:grid-cols-[16rem_minmax(0,1fr)]' : 'sm:grid-cols-[0rem_minmax(0,1fr)]'
-        }`}
-      >
-        <aside
-          className={`z-10 bg-background max-sm:absolute max-sm:inset-y-0 max-sm:left-0 max-sm:shadow-lg sm:overflow-hidden ${
-            menuOpen ? '' : 'max-sm:hidden'
-          }`}
-        >
-          <nav className="h-full w-50 border-r border-foreground/10 p-3">
-            <p className="mb-2 px-3 text-sm text-foreground/60">Danh mục</p>
-            {items.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => chooseCategory(item.key)}
-                className={`mb-1 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left transition-colors ${
-                  category === item.key
-                    ? 'bg-olive/15 font-medium'
-                    : 'hover:bg-foreground/5'
-                }`}
-              >
-                <span>{item.label}</span>
-                <span className="text-sm font-normal text-foreground/50">{item.count}</span>
-              </button>
-            ))}
-          </nav>
-        </aside>
-
-        <main className="mx-auto min-w-0 max-w-6xl p-4">
-          <h1 className="mb-4 text-2xl font-bold">{title}</h1>
-          <ul key={category} className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {shown.map((product, index) => (
-              <li key={product.id} className="card-in" style={{ animationDelay: `${index * 30}ms` }}>
-                <Link
-                  href={`/products/${product.id}`}
-                  className="group block overflow-hidden rounded-xl bg-background shadow-md ring-1 ring-foreground/10 transition duration-200 hover:-translate-y-1 hover:shadow-xl hover:ring-terracotta focus-visible:ring-2 focus-visible:ring-terracotta"
-                >
-                  <img
-                    src={product.imageUrl}
-                    alt={product.name}
-                    className="aspect-square w-full object-cover"
-                  />
-                  <div className="p-3">
-                    <p className="truncate font-medium">{product.name}</p>
-                    <div className="mt-1 flex items-center justify-between">
-                      <span className="font-semibold">
-                        {product.price.toLocaleString('vi-VN')}đ
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-olive text-lg leading-none text-white transition-colors group-hover:bg-terracotta"
-                      >
-                        +
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </main>
+    <section id="menu" className="scroll-mt-16 pb-32">
+      <div className="sticky top-16 z-20 border-b border-line bg-bg">
+        <nav aria-label="Danh mục" className={`${container} flex gap-1 overflow-x-auto`}>
+          {groups.map((group) => (
+            <a
+              key={group.key}
+              href={`#nhom-${group.key}`}
+              aria-current={active === group.key ? 'true' : undefined}
+              className={`flex h-12 shrink-0 items-center gap-2 border-b-2 px-3 text-[15px] transition-colors duration-150 ${
+                active === group.key
+                  ? 'border-accent text-fg'
+                  : 'border-transparent text-fg-2 hover:text-fg'
+              }`}
+            >
+              {group.label}
+              <span className="text-xs text-fg-3 tabular-nums">{group.items.length}</span>
+            </a>
+          ))}
+        </nav>
       </div>
-    </div>
+
+      <div className={container}>
+        {groups.map((group) => (
+          <section
+            key={group.key}
+            id={`nhom-${group.key}`}
+            data-menu-group
+            className="scroll-mt-32 pt-12"
+          >
+            <div className="mb-4 flex items-baseline gap-3">
+              <h2 className="text-xl font-medium">{group.label}</h2>
+              <span className="text-sm text-fg-3 tabular-nums">{group.items.length} món</span>
+            </div>
+            <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {group.items.map((product) => (
+                <li key={product.id}>
+                  <ProductCard product={product} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <CartBar />
+    </section>
+  );
+}
+
+function ProductCard({ product }: { product: Product }) {
+  const soldOut = product.stock <= 0;
+
+  return (
+    <Link
+      href={`/products/${product.id}`}
+      className="group flex items-center gap-4 rounded-2xl border border-line bg-surface p-3 transition-colors duration-150 hover:border-line-strong hover:bg-raised"
+    >
+      <Image
+        src={product.imageUrl}
+        alt=""
+        width={80}
+        height={80}
+        className={`size-20 shrink-0 rounded-xl object-cover ${soldOut ? 'opacity-40' : ''}`}
+      />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[15px] font-medium">{product.name}</p>
+        <p className="mt-1 text-sm text-fg-2 tabular-nums">
+          {soldOut ? 'Hết hàng' : formatPrice(product.price)}
+        </p>
+      </div>
+      {!soldOut && (
+        <span
+          aria-hidden="true"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-fg-2 transition-colors duration-150 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink"
+        >
+          <PlusIcon />
+        </span>
+      )}
+    </Link>
   );
 }
