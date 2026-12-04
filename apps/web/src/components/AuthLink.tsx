@@ -3,36 +3,22 @@
 import Link from 'next/link';
 import { useHydrated } from '@/lib/useHydrated';
 import { useAuth } from '@/store/auth';
-import { LogOutIcon } from './icons';
+import { UserIcon } from './icons';
 
-const navItem =
-  'inline-flex h-9 items-center rounded-lg px-2 whitespace-nowrap text-fg-2 sm:px-3 transition-colors duration-150 hover:bg-raised hover:text-fg';
-
+// Icon người: chưa đăng nhập thì tới trang đăng nhập, đã đăng nhập thì tới đơn hàng (có nút đăng xuất ở đó)
 export default function AuthLink() {
   const hydrated = useHydrated();
   const email = useAuth((state) => state.email);
-  const logout = useAuth((state) => state.logout);
-
-  if (hydrated === false || email === '') {
-    return (
-      <Link href="/login" className={navItem}>
-        Đăng nhập
-      </Link>
-    );
-  }
+  const loggedIn = hydrated && email !== '';
 
   return (
-    <>
-      <Link href="/orders" className={navItem}>
-        Đơn hàng
-      </Link>
-      <span className="hidden max-w-48 truncate px-2 text-fg-3 md:inline" title={email}>
-        {email}
-      </span>
-      <button type="button" onClick={logout} aria-label="Đăng xuất" className={navItem}>
-        <LogOutIcon className="sm:hidden" />
-        <span className="max-sm:hidden">Đăng xuất</span>
-      </button>
-    </>
+    <Link
+      href={loggedIn ? '/orders' : '/login'}
+      aria-label={loggedIn ? `Đơn hàng của ${email}` : 'Đăng nhập'}
+      title={loggedIn ? email : 'Đăng nhập'}
+      className="flex size-10 items-center justify-center text-fg-2 transition-colors duration-200 hover:text-fg"
+    >
+      <UserIcon width={22} height={22} />
+    </Link>
   );
 }

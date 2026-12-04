@@ -36,10 +36,10 @@ async function ProductDetail({ params }: { params: Params }) {
 
       <div className="flex flex-col">
         {group && <p className="text-sm text-fg-3">{group.label}</p>}
-        <h1 className="mt-1 text-[28px] leading-tight font-medium sm:text-[32px]">
+        <h1 className="mt-1 font-serif text-[40px] leading-none font-medium sm:text-[48px]">
           {product.name}
         </h1>
-        <p className="mt-2 text-fg-2 tabular-nums">Giá gốc {formatPrice(product.price)}, size S</p>
+        <p className="mt-3 font-serif text-[28px] font-bold tabular-nums">{formatPrice(product.price)}</p>
         <ProductOptions product={product} />
       </div>
     </div>
@@ -50,7 +50,7 @@ export default function ProductPage({ params }: { params: Params }) {
   return (
     <main className={`${container} pt-6 pb-32 md:pb-16`}>
       <Link
-        href="/#menu"
+        href="/menu"
         className="mb-6 inline-flex h-9 items-center gap-2 rounded-lg pr-3 text-sm text-fg-2 transition-colors duration-150 hover:text-fg"
       >
         <ArrowLeftIcon />

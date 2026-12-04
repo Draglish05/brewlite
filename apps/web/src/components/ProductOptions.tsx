@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { formatPrice } from '@/lib/format';
 import { SIZES, TOPPINGS } from '@/lib/options';
 import type { Product } from '@/lib/products';
-import { buttonPrimary } from '@/lib/ui';
+import { buttonPrimary, input } from '@/lib/ui';
 import { useCart } from '@/store/cart';
 import { CheckIcon } from './icons';
 
@@ -16,6 +16,7 @@ const tile =
 export default function ProductOptions({ product }: { product: Product }) {
   const [size, setSize] = useState(SIZES[0]);
   const [selectedToppings, setSelectedToppings] = useState<string[]>([]);
+  const [note, setNote] = useState('');
   const [added, setAdded] = useState(false);
   const addItem = useCart((state) => state.addItem);
 
@@ -49,6 +50,7 @@ export default function ProductOptions({ product }: { product: Product }) {
       name: product.name,
       size: size.name,
       toppings: selectedToppings,
+      note: note.trim(),
       unitPrice: total,
     });
     setAdded(true);
@@ -70,7 +72,7 @@ export default function ProductOptions({ product }: { product: Product }) {
               />
               <span className="text-lg font-medium">{s.name}</span>
               <span className="mt-0.5 text-[13px] text-fg-2 tabular-nums">
-                {s.extra > 0 ? `+${formatPrice(s.extra)}` : 'Giá gốc'}
+                +{formatPrice(s.extra)}
               </span>
             </label>
           ))}
@@ -88,7 +90,7 @@ export default function ProductOptions({ product }: { product: Product }) {
                 onChange={() => toggleTopping(t.name)}
                 className="peer sr-only"
               />
-              <span className="flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border border-line-strong text-accent-ink transition-colors duration-150 peer-checked:border-accent peer-checked:bg-accent [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100">
+              <span className="flex size-[18px] shrink-0 items-center justify-center border border-line-strong text-accent-ink transition-colors duration-150 peer-checked:border-accent peer-checked:bg-accent [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100">
                 <CheckIcon width={14} height={14} strokeWidth={2} />
               </span>
               <span className="flex-1">{t.name}</span>
@@ -97,6 +99,18 @@ export default function ProductOptions({ product }: { product: Product }) {
           ))}
         </div>
       </fieldset>
+
+      <label className="mt-8 block">
+        <span className="text-[15px] font-medium">Ghi chú</span>
+        <span className="ml-2 text-sm text-fg-3">không bắt buộc</span>
+        <input
+          type="text"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          maxLength={100}
+          className={`${input} mt-3`}
+        />
+      </label>
 
       <div className="z-20 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:border-t max-md:border-line max-md:bg-deep max-md:px-4 max-md:py-3 md:mt-auto md:pt-8">
         <div className="flex items-center justify-between gap-4 md:block md:border-t md:border-line md:pt-6">

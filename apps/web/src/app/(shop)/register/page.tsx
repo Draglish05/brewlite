@@ -22,7 +22,7 @@ export default function RegisterPage() {
         return getErrorMessage(loggedIn.data);
       }
       login(loggedIn.data.accessToken, email);
-      router.push('/');
+      router.push('/menu');
       return '';
     } catch {
       return 'Không kết nối được máy chủ';

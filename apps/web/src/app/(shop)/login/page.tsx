@@ -16,7 +16,7 @@ export default function LoginPage() {
         return getErrorMessage(data);
       }
       login(data.accessToken, email);
-      router.push('/');
+      router.push('/menu');
       return '';
     } catch {
       return 'Không kết nối được máy chủ';

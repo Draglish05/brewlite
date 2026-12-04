@@ -1,40 +1,47 @@
 @import "tailwindcss";
 
 /*
-  Giao diện tối duy nhất: thang xám than (graphite) cho nền, bề mặt và chữ,
-  một màu nhấn nâu crema cà phê cho nút chính, lựa chọn và con số quan trọng.
+  Màu theo ảnh mẫu menu: khung xanh rêu đậm giữa nền đen, chữ kem, tiêu đề màu đào,
+  một màu nhấn đồng cho lựa chọn đang bật và nút thanh toán.
+  Màu đồng đậm hơn ảnh mẫu một chút để chữ kem trên nút đủ độ tương phản (4.5:1).
 */
 @theme {
-  --color-bg: #141415;
-  --color-deep: #0f0f10;
-  --color-surface: #19191b;
-  --color-raised: #232325;
-  --color-raised-hover: #2b2b2e;
-  --color-line: rgb(237 237 237 / 0.08);
-  --color-line-strong: rgb(237 237 237 / 0.14);
+  --color-ink: #0a0a09;
+  --color-bg: #1e2b25;
+  --color-deep: #18231e;
+  --color-surface: #22302a;
+  --color-raised: #263530;
+  --color-raised-hover: #2e3e37;
+  --color-line: rgb(238 226 210 / 0.28);
+  --color-line-strong: rgb(238 226 210 / 0.55);
 
-  --color-fg: #ededed;
-  --color-fg-2: #a1a1a6;
-  --color-fg-3: #85858b;
+  --color-fg: #eee2d2;
+  --color-fg-2: #d9ccb9;
+  --color-fg-3: #b9ad9b;
+  --color-peach: #efd3b8;
 
-  /* Nâu crema: chữ tối trên nền nhấn đạt độ tương phản khoảng 6:1 */
-  --color-accent: #c08a5b;
-  --color-accent-hover: #cd9a6c;
-  --color-accent-ink: #141415;
-  --color-accent-soft: rgb(192 138 91 / 0.14);
+  --color-accent: #a65430;
+  --color-accent-hover: #b6603a;
+  --color-accent-ink: #f7ede2;
+  --color-accent-soft: rgb(196 112 74 / 0.16);
 
-  --color-positive: #4cc38a;
-  --color-negative: #e5484d;
+  --color-positive: #a8d5a2;
+  --color-negative: #f0a58f;
 
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Playfair mặc định dùng số kiểu cũ (0 trông như chữ o): bật số thẳng cho mọi chữ serif */
+.font-serif {
+  font-feature-settings: "lnum" 1;
+}
+
 html {
   color-scheme: dark;
-  background: var(--color-bg);
+  background: var(--color-ink);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -44,17 +51,17 @@ html {
 }
 
 body {
-  background: var(--color-bg);
+  background: var(--color-ink);
   color: var(--color-fg);
   font-family: var(--font-sans);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-fg);
   outline-offset: 2px;
 }
 
-/* Nội dung chính hiện dần một lần khi vào trang */
+/* Nội dung hiện dần một lần khi vào trang */
 @keyframes rise {
   from {
     opacity: 0;
@@ -67,7 +74,7 @@ body {
 }
 
 .rise {
-  animation: rise 0.4s var(--ease-out-soft) both;
+  animation: rise 0.5s var(--ease-out-soft) both;
 }
 
 /* Số món trong giỏ nảy nhẹ khi thay đổi */
@@ -81,7 +88,7 @@ body {
   animation: bump 0.18s var(--ease-out-soft);
 }
 
-/* Đường đứt nét kiểu phiếu in nhiệt: chi tiết riêng của BrewLite */
+/* Đường đứt nét kiểu phiếu in nhiệt cho phiếu đơn và tóm tắt giỏ */
 .perforation {
   height: 1px;
   background-image: linear-gradient(to right, var(--color-line-strong) 50%, transparent 50%);

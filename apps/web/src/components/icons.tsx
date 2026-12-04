@@ -93,12 +93,21 @@ export function CardIcon(props: IconProps) {
   );
 }
 
-export function LogOutIcon(props: IconProps) {
+export function UserIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-      <path d="m16 17 5-5-5-5" />
-      <path d="M21 12H9" />
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </Icon>
+  );
+}
+
+// Dấu hạt cà phê ở giữa thanh tiêu đề: hình bầu dục nghiêng với rãnh giữa
+export function BeanIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <ellipse cx="12" cy="12" rx="6.5" ry="9.5" transform="rotate(35 12 12)" />
+      <path d="M16.6 5.9c-3.2 1.7-2.2 5.1-4.6 6.4s-4.5 1.8-4.6 5.8" />
     </Icon>
   );
 }

@@ -1,18 +1,22 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { getErrorMessage, getJson } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 import { STATUS_DOT, STATUS_LABEL } from '@/lib/orders';
 import type { Order } from '@/lib/orders';
-import { buttonPrimary, card, container, pageTitle } from '@/lib/ui';
+import { buttonPrimary, buttonSecondary, card, container, pageTitle } from '@/lib/ui';
 import { useHydrated } from '@/lib/useHydrated';
 import { useAuth } from '@/store/auth';
 
 export default function OrderHistoryPage() {
   const hydrated = useHydrated();
+  const router = useRouter();
   const token = useAuth((state) => state.token);
+  const email = useAuth((state) => state.email);
+  const logout = useAuth((state) => state.logout);
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [points, setPoints] = useState<number | null>(null);
   const [error, setError] = useState('');
@@ -45,7 +49,7 @@ export default function OrderHistoryPage() {
   if (token === '') {
     return (
       <main className={`${container} py-24 text-center`}>
-        <h1 className="text-xl font-medium">Đăng nhập để xem đơn hàng</h1>
+        <h1 className="font-serif text-3xl font-medium">Đăng nhập để xem đơn hàng</h1>
         <Link href="/login" className={`${buttonPrimary} mt-6`}>
           Đăng nhập
         </Link>
@@ -55,7 +59,7 @@ export default function OrderHistoryPage() {
   if (error !== '') {
     return (
       <main className={`${container} py-24 text-center`}>
-        <h1 className="text-xl font-medium">Không tải được đơn hàng</h1>
+        <h1 className="font-serif text-3xl font-medium">Không tải được đơn hàng</h1>
         <p className="mt-2 text-fg-2">{error}</p>
       </main>
     );
@@ -76,12 +80,25 @@ export default function OrderHistoryPage() {
             </p>
           )}
         </div>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-fg-3">
+          <span className="truncate">{email}</span>
+          <button
+            type="button"
+            onClick={() => {
+              logout();
+              router.push('/');
+            }}
+            className={`${buttonSecondary} h-9 px-4 text-sm`}
+          >
+            Đăng xuất
+          </button>
+        </div>
 
         {orders.length === 0 ? (
           <div className={`${card} mt-8 p-10 text-center`}>
             <p className="font-medium">Bạn chưa có đơn hàng nào</p>
             <p className="mt-1 text-sm text-fg-2">Đơn đã đặt sẽ hiện ở đây</p>
-            <Link href="/#menu" className={`${buttonPrimary} mt-6`}>
+            <Link href="/menu" className={`${buttonPrimary} mt-6`}>
               Xem menu
             </Link>
           </div>
@@ -98,7 +115,7 @@ export default function OrderHistoryPage() {
                     href={`/orders/${order.id}`}
                     className="flex items-center gap-4 px-5 py-4 transition-colors duration-150 hover:bg-raised"
                   >
-                    <span className="w-14 shrink-0 font-mono text-accent tabular-nums">
+                    <span className="w-14 shrink-0 font-serif text-xl text-accent tabular-nums">
                       #{order.id}
                     </span>
                     <span className="min-w-0 flex-1">

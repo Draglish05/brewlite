@@ -2,6 +2,7 @@ export type OrderItem = {
   id: number;
   size: string;
   toppings: string[];
+  note: string | null;
   qty: number;
   lineTotal: number;
   product: { name: string };

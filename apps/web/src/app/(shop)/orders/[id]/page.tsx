@@ -52,7 +52,7 @@ export default function OrderConfirmationPage() {
   if (token === '') {
     return (
       <main className={`${container} py-24 text-center`}>
-        <h1 className="text-xl font-medium">Đăng nhập để xem đơn hàng</h1>
+        <h1 className="font-serif text-3xl font-medium">Đăng nhập để xem đơn hàng</h1>
         <Link href="/login" className={`${buttonPrimary} mt-6`}>
           Đăng nhập
         </Link>
@@ -62,7 +62,7 @@ export default function OrderConfirmationPage() {
   if (error !== '') {
     return (
       <main className={`${container} py-24 text-center`}>
-        <h1 className="text-xl font-medium">Không mở được đơn hàng</h1>
+        <h1 className="font-serif text-3xl font-medium">Không mở được đơn hàng</h1>
         <p className="mt-2 text-fg-2">{error}</p>
         <Link href="/orders" className={`${buttonSecondary} mt-6`}>
           Đơn hàng của tôi
@@ -88,7 +88,7 @@ export default function OrderConfirmationPage() {
             <h1 className="mt-1 text-xl font-medium">
               {paid ? 'Đặt hàng thành công' : (STATUS_LABEL[order.status] ?? 'Đơn hàng')}
             </h1>
-            <p className="mt-4 font-mono text-[56px] leading-none font-medium tracking-[-0.02em] text-accent tabular-nums">
+            <p className="mt-4 font-serif text-[72px] leading-none font-medium text-accent tabular-nums">
               #{order.id}
             </p>
             <p className="mt-3 text-sm text-fg-2">
@@ -103,7 +103,7 @@ export default function OrderConfirmationPage() {
               {PAID_STEPS.map((step, index) => (
                 <li key={step} className="text-center">
                   <span
-                    className={`block h-1 rounded-full ${index <= stepIndex ? 'bg-accent' : 'bg-raised'}`}
+                    className={`block h-px ${index <= stepIndex ? 'bg-accent' : 'bg-raised'}`}
                   />
                   <span
                     className={`mt-2 block text-xs ${index <= stepIndex ? 'text-fg' : 'text-fg-3'}`}
@@ -131,6 +131,7 @@ export default function OrderConfirmationPage() {
                   {item.toppings.length > 0 && (
                     <span className="block text-fg-3">{item.toppings.join(', ')}</span>
                   )}
+                  {item.note && <span className="block text-fg-2">Ghi chú: {item.note}</span>}
                 </span>
                 <span className="shrink-0 tabular-nums">{formatPrice(item.lineTotal)}</span>
               </li>
@@ -160,7 +161,7 @@ export default function OrderConfirmationPage() {
         </article>
 
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <Link href="/#menu" className={buttonPrimary}>
+          <Link href="/menu" className={buttonPrimary}>
             Về menu
           </Link>
           {canCancel && (

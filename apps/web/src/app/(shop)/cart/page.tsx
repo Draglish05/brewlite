@@ -23,9 +23,9 @@ export default function CartPage() {
   if (items.length === 0) {
     return (
       <main className={`${container} py-24 text-center`}>
-        <h1 className="text-xl font-medium">Giỏ hàng trống</h1>
+        <h1 className="font-serif text-3xl font-medium">Giỏ hàng trống</h1>
         <p className="mt-2 text-fg-2">Chọn một món ở menu để bắt đầu</p>
-        <Link href="/#menu" className={`${buttonPrimary} mt-6`}>
+        <Link href="/menu" className={`${buttonPrimary} mt-6`}>
           Xem menu
         </Link>
       </main>
@@ -56,6 +56,7 @@ export default function CartPage() {
                   <span className="mx-2">·</span>
                   <span className="tabular-nums">{formatPrice(item.unitPrice)} một ly</span>
                 </p>
+                {item.note && <p className="mt-1 text-sm text-fg-2">Ghi chú: {item.note}</p>}
               </div>
 
               <div className="flex items-center gap-3">
@@ -118,7 +119,7 @@ export default function CartPage() {
           <Link href="/checkout" className={`${buttonPrimary} mt-5 w-full`}>
             Thanh toán
           </Link>
-          <Link href="/#menu" className={`${buttonSecondary} mt-2 w-full`}>
+          <Link href="/menu" className={`${buttonSecondary} mt-2 w-full`}>
             Thêm món
           </Link>
         </aside>

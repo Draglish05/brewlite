@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Đặt đồ uống trước, trả không tiền mặt, nhận ly tại quầy',
     start_url: '/',
     display: 'standalone',
-    background_color: '#141415',
-    theme_color: '#0f0f10',
+    background_color: '#080807',
+    theme_color: '#080807',
     icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }],
   };
 }

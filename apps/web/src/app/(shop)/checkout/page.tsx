@@ -47,6 +47,7 @@ export default function CheckoutPage() {
               productId: i.productId,
               size: i.size,
               toppings: i.toppings,
+              note: i.note || undefined,
               qty: i.qty,
             })),
             promoCode: promoCode.trim() === '' ? undefined : promoCode.trim(),
@@ -90,7 +91,7 @@ export default function CheckoutPage() {
   if (token === '') {
     return (
       <main className={`${container} py-24 text-center`}>
-        <h1 className="text-xl font-medium">Đăng nhập để thanh toán</h1>
+        <h1 className="font-serif text-3xl font-medium">Đăng nhập để thanh toán</h1>
         <p className="mt-2 text-fg-2">Giỏ hàng của bạn vẫn được giữ nguyên</p>
         <Link href="/login" className={`${buttonPrimary} mt-6`}>
           Đăng nhập
@@ -102,9 +103,9 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <main className={`${container} py-24 text-center`}>
-        <h1 className="text-xl font-medium">Giỏ hàng trống</h1>
+        <h1 className="font-serif text-3xl font-medium">Giỏ hàng trống</h1>
         <p className="mt-2 text-fg-2">Chọn một món ở menu để bắt đầu</p>
-        <Link href="/#menu" className={`${buttonPrimary} mt-6`}>
+        <Link href="/menu" className={`${buttonPrimary} mt-6`}>
           Xem menu
         </Link>
       </main>
@@ -148,7 +149,6 @@ export default function CheckoutPage() {
 
           <label className="mt-8 block">
             <span className="font-medium">Mã khuyến mãi</span>
-            <span className="ml-2 text-sm text-fg-3">không bắt buộc</span>
             <input
               type="text"
               placeholder="BREW10"
@@ -197,6 +197,7 @@ export default function CheckoutPage() {
                   {item.toppings.length > 0 && (
                     <span className="block text-fg-3">{item.toppings.join(', ')}</span>
                   )}
+                  {item.note && <span className="block text-fg-2">Ghi chú: {item.note}</span>}
                 </span>
                 <span className="shrink-0 tabular-nums">
                   {formatPrice(item.unitPrice * item.qty)}

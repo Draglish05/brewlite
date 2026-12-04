@@ -35,7 +35,7 @@ export default function AuthForm(props: Props) {
   return (
     <main className={`${container} py-16`}>
       <div className={`${card} rise mx-auto max-w-sm p-6 sm:p-8`}>
-        <h1 className="text-2xl font-medium">{props.title}</h1>
+        <h1 className="font-serif text-4xl font-medium">{props.title}</h1>
         <p className="mt-1 text-sm text-fg-2">{props.note}</p>
 
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
