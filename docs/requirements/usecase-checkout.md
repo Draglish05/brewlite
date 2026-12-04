@@ -8,8 +8,8 @@
 | Tên | Đặt và thanh toán đơn hàng |
 | Actor chính | Khách hàng |
 | Actor phụ | Cổng thanh toán (mô phỏng) |
-| Trigger | Khách bấm "Thanh toán" trên màn hình giỏ hàng |
-| Yêu cầu liên quan | FR-05, FR-08, FR-09, FR-10, FR-11, FR-12, FR-13, FR-14, FR-16, FR-18, NFR-03, NFR-04, NFR-09 |
+| Trigger | Khách bấm "Thanh toán" trên giỏ hàng (trang giỏ hàng hoặc khung giỏ hàng ở trang menu) |
+| Yêu cầu liên quan | FR-05, FR-08, FR-09, FR-10, FR-11, FR-12, FR-13, FR-14, FR-16, FR-18, FR-21, NFR-03, NFR-04, NFR-09 |
 
 ## 2. Tiền điều kiện
 
@@ -24,11 +24,11 @@
 
 ## 4. Luồng chính
 
-1. Khách bấm "Thanh toán" trên màn hình giỏ hàng.
+1. Khách bấm "Thanh toán" trên giỏ hàng.
 2. Hệ thống hiển thị tổng tiền và các phương thức thanh toán (Ví, Thẻ).
-3. Khách nhập mã khuyến mãi (không bắt buộc), hệ thống kiểm tra và cập nhật tổng tiền.
+3. Khách nhập mã khuyến mãi (không bắt buộc); mã được kiểm tra và trừ vào tổng tiền khi tạo đơn ở bước 7.
 4. Khách chọn phương thức thanh toán và bấm xác nhận.
-5. Giao diện gửi yêu cầu tạo đơn kèm token đăng nhập.
+5. Giao diện gửi yêu cầu tạo đơn kèm token đăng nhập: các món với size, topping, ghi chú và mã khuyến mãi.
 6. Hệ thống xác thực token và kiểm tra dữ liệu đầu vào.
 7. Hệ thống mở transaction: kiểm tra tồn kho, trừ tồn kho, lưu đơn hàng và các dòng đơn ở trạng thái PENDING, rồi đóng transaction.
 8. Giao diện gửi yêu cầu thanh toán kèm `Idempotency-Key`.
@@ -41,8 +41,8 @@
 
 | Mã | Điều kiện rẽ nhánh | Xử lý |
 |---|---|---|
-| A1 | Khách chưa đăng nhập ở bước 1 | Hệ thống chuyển tới trang đăng nhập; đăng nhập xong quay lại giỏ hàng với giỏ còn nguyên, rồi tiếp tục từ bước 1 |
-| A2 | Mã khuyến mãi không hợp lệ hoặc hết hạn ở bước 3 | Hệ thống báo lỗi, giữ nguyên tổng tiền, khách có thể nhập mã khác hoặc bỏ qua |
+| A1 | Khách chưa đăng nhập ở bước 1 | Giao diện mời khách đăng nhập; đăng nhập xong giỏ hàng vẫn còn nguyên, khách bấm "Thanh toán" lại và tiếp tục từ bước 1 |
+| A2 | Mã khuyến mãi không hợp lệ hoặc hết hạn (kiểm tra ở bước 7) | Hệ thống trả về 400, hoàn tác transaction, không tạo đơn; khách sửa hoặc xóa mã rồi xác nhận lại |
 | A3 | Khách bấm hủy trước bước 4 | Quay lại giỏ hàng, không tạo đơn |
 | A4 | Khách thanh toán xong rồi muốn hủy đơn (đơn còn PAID) | Hệ thống chuyển đơn sang CANCELLED nếu máy trạng thái cho phép (FR-19) |
 
@@ -51,7 +51,7 @@
 | Mã | Điều kiện | Xử lý |
 |---|---|---|
 | E1 | Dữ liệu đầu vào sai định dạng hoặc giỏ rỗng (bước 6) | Hệ thống trả về 400, giao diện hiển thị lỗi, không tạo đơn |
-| E2 | Token thiếu, sai hoặc hết hạn (bước 6) | Hệ thống trả về 401, giao diện chuyển tới trang đăng nhập |
+| E2 | Token thiếu, sai hoặc hết hạn (bước 6) | Hệ thống trả về 401, giao diện báo lỗi và khách đăng nhập lại; giỏ hàng giữ nguyên |
 | E3 | Một sản phẩm hết hàng hoặc không đủ số lượng (bước 7) | Transaction bị hủy, không trừ tồn kho, không tạo đơn; giao diện báo sản phẩm nào hết và giữ nguyên giỏ |
 | E4 | Cổng thanh toán báo lỗi hoặc quá thời gian chờ (bước 10) | Hệ thống chuyển đơn sang PAYMENT_FAILED, giữ nguyên giỏ; khách có thể thử lại thanh toán |
 | E5 | Khách hoặc mạng gửi lại yêu cầu thanh toán với cùng `Idempotency-Key` (bước 8) | Hệ thống trả lại kết quả của lần đầu, không tạo thanh toán mới và không trừ tiền lần hai |

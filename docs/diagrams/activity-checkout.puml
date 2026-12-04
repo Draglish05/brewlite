@@ -4,7 +4,7 @@ title Activity diagram: từ xem menu đến xác nhận đơn
 |Khách hàng|
 start
 :Xem menu;
-:Chọn sản phẩm, size, topping;
+:Chọn sản phẩm, size, topping, ghi chú;
 :Thêm vào giỏ hàng;
 :Xem giỏ hàng và tổng tiền;
 :Bấm "Thanh toán";
