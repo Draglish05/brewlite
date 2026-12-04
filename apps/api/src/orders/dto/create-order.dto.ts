@@ -7,6 +7,7 @@ import {
   IsOptional,
   IsString,
   Max,
+  MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -27,6 +28,12 @@ export class OrderItemDto {
   @Min(1, { message: 'Số lượng tối thiểu là 1' })
   @Max(20, { message: 'Số lượng tối đa là 20' })
   qty: number;
+
+  // Ghi chú cho quầy, ví dụ "ít đá, ít ngọt"
+  @IsOptional()
+  @IsString({ message: 'Ghi chú không hợp lệ' })
+  @MaxLength(100, { message: 'Ghi chú tối đa 100 ký tự' })
+  note?: string;
 }
 
 export class CreateOrderDto {

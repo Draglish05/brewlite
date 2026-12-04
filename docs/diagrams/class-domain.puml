@@ -50,6 +50,7 @@ class OrderItem {
   id : int
   size : string
   toppings : string[]
+  note : string [0..1]
   qty : int
   lineTotal : int
 }

@@ -7,6 +7,8 @@ export type CartItem = {
   name: string;
   size: string;
   toppings: string[];
+  // Ghi chú cho quầy, ví dụ "ít đá"; chuỗi rỗng là không có
+  note: string;
   unitPrice: number;
   qty: number;
 };
@@ -27,7 +29,8 @@ export const useCart = create<CartState>()(
       addItem: (item) =>
         set((state) => {
           const toppings = [...item.toppings].sort().join(',');
-          const key = `${item.productId}-${item.size}-${toppings}`;
+          // Cùng món, size, topping nhưng khác ghi chú thì tách thành dòng riêng
+          const key = `${item.productId}-${item.size}-${toppings}-${item.note}`;
           const existing = state.items.find((i) => i.key === key);
           if (existing) {
             return {

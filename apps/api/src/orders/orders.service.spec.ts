@@ -53,6 +53,19 @@ describe('OrdersService', () => {
     expect(data.discount).toBe(0);
     expect(data.total).toBe(120000);
     expect(data.items.create[0].lineTotal).toBe(120000);
+    expect(data.items.create[0].note).toBeNull();
+  });
+
+  it('lưu ghi chú của món, bỏ khoảng trắng thừa', async () => {
+    tx.product.findUnique.mockResolvedValue(cappuccino);
+    tx.product.updateMany.mockResolvedValue({ count: 1 });
+    tx.order.create.mockResolvedValue({ id: 7 });
+    await service.create(3, {
+      items: [{ productId: 1, size: 'L', toppings: ['Kem'], qty: 2, note: '  Ít đá, ít ngọt  ' }],
+    });
+
+    const data = tx.order.create.mock.calls[0][0].data;
+    expect(data.items.create[0].note).toBe('Ít đá, ít ngọt');
   });
 
   it('áp mã khuyến mãi hợp lệ: giảm 10%', async () => {

@@ -11,26 +11,27 @@ Quy ước test:
 
 | Mã yêu cầu | Use-case / User Story | Thiết kế / Sơ đồ | Code / API | Test |
 |---|---|---|---|---|
-| FR-01 Menu | Xem menu | `usecase-overview`, `activity-checkout`, `class-domain` (Product) | `GET /products`; `apps/web/src/app/page.tsx` | UT `products.service.spec.ts`; INT luồng end-to-end |
-| FR-02 Chi tiết sản phẩm | Xem chi tiết sản phẩm | `usecase-overview`, `class-domain` | `GET /products/:id`; `apps/web/src/app/products/[id]/page.tsx` | UT `products.service.spec.ts` (404); INT |
+| FR-01 Menu | Xem menu | `usecase-overview`, `activity-checkout`, `class-domain` (Product) | `GET /products`; `apps/web/src/app/(shop)/menu/page.tsx` | UT `products.service.spec.ts`; INT luồng end-to-end |
+| FR-02 Chi tiết sản phẩm | Xem chi tiết sản phẩm | `usecase-overview`, `class-domain` | `GET /products/:id`; `apps/web/src/app/(shop)/products/[id]/page.tsx` | UT `products.service.spec.ts` (404); INT |
 | FR-03 Size và topping | Chọn size và topping | `usecase-overview` | `apps/web/src/lib/options.ts`, `components/ProductOptions.tsx`; `apps/api/src/orders/pricing.ts` | UT `pricing.spec.ts`; thủ công |
-| FR-04 Giỏ hàng | Quản lý giỏ hàng | `usecase-overview`, `activity-checkout` | `apps/web/src/store/cart.ts`, `app/cart/page.tsx` | Thủ công (chưa có test tự động) |
-| FR-05 Tổng tiền | Quản lý giỏ hàng, UC-01 | `activity-checkout` | `apps/web/src/app/cart/page.tsx`; tính lại ở server `orders.service.ts` | UT `orders.service.spec.ts`; INT |
-| FR-06 Đăng ký | Đăng ký | `usecase-overview` | `POST /auth/register`; `apps/web/src/app/register/page.tsx` | UT `auth.service.spec.ts`; INT |
-| FR-07 Đăng nhập | Đăng nhập | `usecase-overview`, `sequence-checkout` | `POST /auth/login`; `apps/web/src/app/login/page.tsx` | UT `auth.service.spec.ts`; INT |
+| FR-04 Giỏ hàng | Quản lý giỏ hàng | `usecase-overview`, `activity-checkout` | `apps/web/src/store/cart.ts`, `app/(shop)/cart/page.tsx` | Thủ công (chưa có test tự động) |
+| FR-05 Tổng tiền | Quản lý giỏ hàng, UC-01 | `activity-checkout` | `apps/web/src/app/(shop)/cart/page.tsx`; tính lại ở server `orders.service.ts` | UT `orders.service.spec.ts`; INT |
+| FR-06 Đăng ký | Đăng ký | `usecase-overview` | `POST /auth/register`; `apps/web/src/app/(shop)/register/page.tsx` | UT `auth.service.spec.ts`; INT |
+| FR-07 Đăng nhập | Đăng nhập | `usecase-overview`, `sequence-checkout` | `POST /auth/login`; `apps/web/src/app/(shop)/login/page.tsx` | UT `auth.service.spec.ts`; INT |
 | FR-08 Chặn khi chưa đăng nhập | UC-01 (luồng A1, E2) | `activity-checkout`, `sequence-checkout` | `auth/jwt-auth.guard.ts`, `jwt.strategy.ts` | INT "chặn đặt đơn khi chưa đăng nhập" |
 | FR-09 Tạo đơn | UC-01 | `sequence-checkout`, `class-domain` (Order, OrderItem) | `POST /orders`; `orders.service.ts` | UT `orders.service.spec.ts`; INT |
 | FR-10 Tồn kho | UC-01 (E3) | `sequence-checkout`, `activity-checkout` | `orders.service.ts` (trừ kho có điều kiện trong transaction) | UT `orders.service.spec.ts`; INT Task 10 (c) |
 | FR-11 Khuyến mãi | UC-01 (A2) | `class-domain` (Promotion) | `orders.service.ts`, `pricing.ts` (`calcDiscount`), `prisma/seed.ts` (BREW10) | UT `orders.service.spec.ts`, `pricing.spec.ts`; INT luồng end-to-end |
-| FR-12 Thanh toán Ví/Thẻ | UC-01 | `sequence-checkout`, `class-domain` (Payment) | `POST /payments`; `payments/payments.service.ts`, `mock-payment.gateway.ts`; `apps/web/src/app/checkout/page.tsx` | UT `payments.service.spec.ts`; INT |
+| FR-12 Thanh toán Ví/Thẻ | UC-01 | `sequence-checkout`, `class-domain` (Payment) | `POST /payments`; `payments/payments.service.ts`, `mock-payment.gateway.ts`; `apps/web/src/app/(shop)/checkout/page.tsx` | UT `payments.service.spec.ts`; INT |
 | FR-13 Idempotency | UC-01 (E5) | `sequence-checkout` | `payments.service.ts` (`Idempotency-Key` duy nhất trong bảng Payment) | UT `payments.service.spec.ts`; INT Task 10 (b) |
 | FR-14 Điểm thưởng | UC-01 | `class-domain` (LoyaltyTransaction) | `payments.service.ts`, `pricing.ts` (`calcPoints`); `GET /auth/me` | UT `payments.service.spec.ts`, `pricing.spec.ts`; INT luồng end-to-end (10 điểm) |
 | FR-15 Thanh toán thật (Won't) | Ngoài phạm vi | `context-and-scope` | Không thực hiện | Không áp dụng |
-| FR-16 Xác nhận đơn | UC-01 | `activity-checkout` | `GET /orders/:id`; `apps/web/src/app/orders/[id]/page.tsx` | UT `orders.service.spec.ts`; INT |
-| FR-17 Lịch sử đơn | Xem lịch sử đơn | `usecase-overview` | `GET /orders/me`; `apps/web/src/app/orders/page.tsx` | UT `orders.service.spec.ts`; INT |
+| FR-16 Xác nhận đơn | UC-01 | `activity-checkout` | `GET /orders/:id`; `apps/web/src/app/(shop)/orders/[id]/page.tsx` | UT `orders.service.spec.ts`; INT |
+| FR-17 Lịch sử đơn | Xem lịch sử đơn | `usecase-overview` | `GET /orders/me`; `apps/web/src/app/(shop)/orders/page.tsx` | UT `orders.service.spec.ts`; INT |
 | FR-18 Máy trạng thái | UC-01 | `class-domain` (OrderStatus) | `orders/order-status.ts` (`assertTransition`) | UT `order-status.spec.ts`; INT Task 10 (a) |
 | FR-19 Hủy đơn | Hủy đơn | `usecase-overview` | `POST /orders/:id/cancel`; `orders.service.ts` | UT `orders.service.spec.ts`; INT Task 10 (a) |
 | FR-20 Barista cập nhật trạng thái (Could) | Cập nhật trạng thái pha chế | `usecase-overview` | Chưa thực hiện (nằm ngoài MVP, máy trạng thái đã hỗ trợ sẵn các bước PREPARING, READY, COMPLETED) | Chỉ có UT cho máy trạng thái |
+| FR-21 Ghi chú cho món | UC-01 | `class-domain` (OrderItem.note) | `POST /orders` (`dto/create-order.dto.ts`, `orders.service.ts`); `apps/web/src/components/ProductOptions.tsx`, `store/cart.ts` | UT `orders.service.spec.ts` "lưu ghi chú của món"; INT luồng end-to-end |
 
 ## Yêu cầu phi chức năng
 

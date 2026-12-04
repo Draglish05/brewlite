@@ -1,52 +1,41 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
-import { Suspense } from "react";
-import AuthLink from "@/components/AuthLink";
-import CartLink from "@/components/CartLink";
-import MenuToggle from "@/components/MenuToggle";
-import "./globals.css";
+import type { Metadata, Viewport } from 'next';
+import { Be_Vietnam_Pro, Playfair_Display } from 'next/font/google';
+import SiteFooter from '@/components/SiteFooter';
+import './globals.css';
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// Chữ giao diện: sans được thiết kế cho tiếng Việt, có nét mảnh 300 cho chữ nhỏ
+const beVietnam = Be_Vietnam_Pro({
+  variable: '--font-be-vietnam',
+  subsets: ['latin', 'vietnamese'],
+  weight: ['300', '400', '500', '600'],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+// Chữ tiêu đề: serif nét đậm nhạt như ảnh mẫu, có dấu tiếng Việt và kiểu nghiêng
+const playfair = Playfair_Display({
+  variable: '--font-playfair',
+  subsets: ['latin', 'vietnamese'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
 });
 
 export const metadata: Metadata = {
-  title: "BrewLite",
-  description: "Đặt đồ uống không dùng tiền mặt",
+  title: 'BrewLite',
+  description: 'Đặt cà phê trước, trả không tiền mặt, nhận ly tại quầy',
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export const viewport: Viewport = {
+  themeColor: '#080807',
+};
+
+export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html
-      lang="vi"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
-        <header className="flex items-center justify-between border-b border-foreground/10 px-4 py-9 sm:px-5 sm:py-9">
-          <div className="flex items-center">
-            <Suspense fallback={null}>
-              <MenuToggle />
-            </Suspense>
-            <Link
-              href="/"
-              className="rounded-md bg-olive px-2.5 py-1.5 text-lg font-black uppercase leading-none tracking-wide text-white sm:px-3.5 sm:py-2 sm:text-2xl"
-            >
-              BrewLite
-            </Link>
-          </div>
-          <div className="flex items-center gap-3 whitespace-nowrap text-sm font-semibold sm:gap-4 sm:text-base">
-            <AuthLink />
-            <CartLink />
-          </div>
-        </header>
-        {children}
+    <html lang="vi" className={`${beVietnam.variable} ${playfair.variable} antialiased`}>
+      <body className="flex min-h-svh flex-col">
+        {/* Khung xanh rêu giữa nền đen, rộng khoảng 95% màn hình, bo góc trên như ảnh mẫu */}
+        <div className="mx-auto mt-3 flex w-[calc(100%-24px)] flex-1 flex-col overflow-hidden rounded-t-2xl border border-b-0 border-white/8 bg-bg sm:mt-[2vw] sm:w-[95%]">
+          {children}
+        </div>
+        <SiteFooter />
       </body>
     </html>
   );
