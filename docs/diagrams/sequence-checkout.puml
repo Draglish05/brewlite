@@ -7,13 +7,13 @@ participant "NestJS API" as API
 database "Database" as DB
 participant "Payment Service" as PAY
 
-C -> UI : Bấm "Thanh toán"
-UI -> API : POST /orders (Bearer JWT, giỏ hàng, mã khuyến mãi)
+C -> UI : Bấm "Xác nhận thanh toán"
+UI -> API : POST /orders (Bearer JWT, các món kèm size, topping, ghi chú, mã khuyến mãi)
 
 API -> API : Kiểm tra JWT
 alt Token sai hoặc hết hạn
   API --> UI : 401 Unauthorized
-  UI --> C : Chuyển tới trang đăng nhập
+  UI --> C : Báo lỗi, khách đăng nhập lại (giỏ hàng giữ nguyên)
 else Token hợp lệ
   API -> API : Validate dữ liệu đầu vào
   alt Dữ liệu không hợp lệ

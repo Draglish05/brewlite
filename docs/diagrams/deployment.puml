@@ -48,7 +48,7 @@ BuildImage --> DeployStep : đạt mới chạy tiếp
 
 Browser --> Web : HTTPS 443
 Browser --> Api : HTTPS 443\nREST/JSON
-Web --> Api : HTTPS 443\n(Next.js server gọi /products)
+Web --> Api : HTTPS 443\n(Next.js server gọi /products, /products/:id)
 Api --> Gateway : gọi trong cùng tiến trình
 Api --> Db : TCP 5432\n(mạng nội bộ Render)
 
