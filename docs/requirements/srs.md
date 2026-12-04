@@ -11,6 +11,7 @@
 | FR-01 | Hiển thị danh sách đồ uống gồm hình, tên, giá | Must | `GET /products` trả về danh sách có id, tên, giá, ảnh; trang menu hiển thị đủ các trường này; có trạng thái loading và empty |
 | FR-02 | Xem chi tiết một sản phẩm | Must | `GET /products/:id` trả về đúng sản phẩm; id không tồn tại trả về 404 |
 | FR-03 | Chọn size (S/M/L) và topping, giá thay đổi theo tùy chọn | Must | Đổi size hoặc topping thì giá hiển thị cập nhật ngay; giá cuối cùng khớp công thức giá cơ bản cộng phụ thu |
+| FR-21 | Ghi chú cho từng món (ví dụ "ít đá, ít ngọt") | Could | Ghi chú không bắt buộc, tối đa 100 ký tự, được lưu cùng món trong đơn và hiện ở giỏ hàng, phiếu xác nhận; quá 100 ký tự bị từ chối với mã 400 |
 
 ### 1.2. Giỏ hàng
 

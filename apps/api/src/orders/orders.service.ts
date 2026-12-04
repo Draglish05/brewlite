@@ -17,6 +17,7 @@ type OrderLine = {
   productId: number;
   size: string;
   toppings: string[];
+  note: string | null;
   qty: number;
   lineTotal: number;
 };
@@ -146,6 +147,8 @@ export class OrdersService {
       productId: product.id,
       size: orderItem.size,
       toppings: orderItem.toppings,
+      // Bỏ khoảng trắng thừa; ghi chú rỗng thì không lưu
+      note: orderItem.note?.trim() || null,
       qty: orderItem.qty,
       lineTotal: unitPrice * orderItem.qty,
     };

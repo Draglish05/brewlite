@@ -49,7 +49,7 @@ describe('API (tích hợp, database thật)', () => {
     token: string,
     productId: number,
     qty = 1,
-    extra: { size?: string; toppings?: string[]; promoCode?: string } = {},
+    extra: { size?: string; toppings?: string[]; note?: string; promoCode?: string } = {},
   ) {
     return request(server)
       .post('/orders')
@@ -60,6 +60,7 @@ describe('API (tích hợp, database thật)', () => {
             productId,
             size: extra.size ?? 'S',
             toppings: extra.toppings ?? [],
+            note: extra.note,
             qty,
           },
         ],
@@ -101,6 +102,7 @@ describe('API (tích hợp, database thật)', () => {
       const created = await createOrder(token, latte.id, 2, {
         size: 'L',
         toppings: ['Kem'],
+        note: 'Ít đá',
         promoCode: 'BREW10',
       }).expect(201);
       expect(created.body.status).toBe('PENDING');
@@ -120,6 +122,7 @@ describe('API (tích hợp, database thật)', () => {
         .expect(200);
       expect(confirmation.body.status).toBe('PAID');
       expect(confirmation.body.items[0].product.name).toBe('Ice latte');
+      expect(confirmation.body.items[0].note).toBe('Ít đá');
 
       const history = await request(server)
         .get('/orders/me')
