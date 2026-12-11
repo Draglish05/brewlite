@@ -5,7 +5,7 @@
 ## Bản đang chạy (production)
 
 - Web: https://brewlitetat.vercel.app
-- API: https://brewlite-api-g7xb.onrender.com/health (kiểm tra sống)
+- API: https://brewlite-api-v1-0-5.onrender.com/health (kiểm tra sống)
 - Mã khuyến mãi để thử: `BREW10` (giảm 10%).
 - API chạy trên gói miễn phí nên "ngủ" sau khoảng 15 phút không có truy cập. Lần mở đầu tiên có thể mất khoảng 1 phút.
 
